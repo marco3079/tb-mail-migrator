@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
 from tbmigrator import exporter, imap_utf7, importer, mbox, thunderbird  # noqa: E402
-from tbmigrator.imapconn import ImapParams, parse_list_response  # noqa: E402
+from tbmigrator.imapconn import ImapParams, parse_fetch_response, parse_list_response  # noqa: E402
 from tbmigrator.util import Reporter, classify_special, safe_name  # noqa: E402
 from fake_imap import FakeImapServer  # noqa: E402
 
@@ -148,6 +148,16 @@ class ExportImportLocalTest(unittest.TestCase):
 
 
 class ImapTest(unittest.TestCase):
+    def test_fetch_attribute_case(self):
+        data = [(b'1 (uid 42 fLaGs (\\Seen MyLabel) BODY[] {4}', b"test"),
+                b' internaldate "19-jAN-2024 12:00:00 +0000")']
+        msg, = parse_fetch_response(data)
+        self.assertEqual(msg.uid, 42)
+        self.assertEqual(msg.flags, ["\\Seen", "MyLabel"])
+        self.assertEqual(mbox.flags_to_mozilla(msg.flags), mbox.FLAG_READ)
+        self.assertEqual(msg.internal_date.timestamp(), 1705665600)
+        self.assertEqual(msg.data, b"test")
+
     def test_list_parsing(self):
         data = [b'(\\HasNoChildren) "/" "INBOX"',
                 b'(\\HasNoChildren \\Sent) "/" "[Gmail]/E-mails enviados"',
