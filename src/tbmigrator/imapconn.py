@@ -126,12 +126,12 @@ def parse_fetch_response(data: list) -> list[FetchedMessage]:
             if i + 1 < len(data) and isinstance(data[i + 1], bytes):
                 meta += data[i + 1]
                 i += 1
-            uid = re.search(rb"UID (\d+)", meta)
-            flags = re.search(rb"FLAGS \(([^)]*)\)", meta)
-            idate = re.search(rb'INTERNALDATE "([^"]+)"', meta)
+            uid = re.search(rb"UID (\d+)", meta, re.IGNORECASE)
+            flags = re.search(rb"FLAGS \(([^)]*)\)", meta, re.IGNORECASE)
+            idate = re.search(rb'INTERNALDATE "([^"]+)"', meta, re.IGNORECASE)
             when = None
             if idate:
-                tup = imaplib.Internaldate2tuple(b'INTERNALDATE "' + idate.group(1) + b'"')
+                tup = imaplib.Internaldate2tuple(b'INTERNALDATE "' + idate.group(1).title() + b'"')
                 if tup:
                     when = dt.datetime.fromtimestamp(time.mktime(tup)).astimezone()
             out.append(FetchedMessage(
